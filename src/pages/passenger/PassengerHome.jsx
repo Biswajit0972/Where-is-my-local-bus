@@ -5,6 +5,7 @@ import Button from '../../components/common/Button'
 import { STORAGE_KEYS } from '../../utils/constants'
 import { storage } from '../../utils/storage'
 import { PREVIEW_POPULAR_ROUTES } from '../../utils/previewData'
+import {getLocation, getLocationName} from "../../services/location.js";
 
 const popularRoutes = import.meta.env.DEV ? PREVIEW_POPULAR_ROUTES : [] // Phase 7: from backend
 
@@ -12,7 +13,8 @@ export default function PassengerHome() {
   const navigate = useNavigate()
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
-  const [recent, setRecent] = useState(() => storage.get(STORAGE_KEYS.RECENT_SEARCHES, []))
+  const [recent, setRecent] = useState(() => storage.get(STORAGE_KEYS.RECENT_SEARCHES, []));
+  const [autoLocation, setAutoLocation] = useState(false);
 
   const search = (f = from, t = to) => {
     if (!f.trim() || !t.trim()) return
@@ -26,6 +28,20 @@ export default function PassengerHome() {
     setFrom(to)
     setTo(from)
   }
+
+  //! handle user current location
+
+    const handleAutoLocation = async () => {
+      try {
+          setAutoLocation(true)
+          const {lat, lng} = await getLocation();
+          const location = await getLocationName(lat,lng);
+          setFrom(location);
+          setAutoLocation(false)
+      }catch (e) {
+          console.error(e)
+      }
+    }
 
   return (
     <>
@@ -43,12 +59,12 @@ export default function PassengerHome() {
       >
         <div className="relative">
           <Field icon={Circle} iconClass="text-brand-600 fill-brand-600 size-3.5" label="From" value={from} onChange={setFrom} placeholder="Source stop" />
-          <div className="ml-[22px] h-3 border-l-2 border-dotted border-slate-300" />
+          <div className="ml-5.5 h-3 border-l-2 border-dotted border-slate-300" />
           <Field icon={MapPin} iconClass="text-red-500 size-4" label="To" value={to} onChange={setTo} placeholder="Destination stop" />
           <button
             type="button"
             onClick={swap}
-            className="absolute right-2 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white text-brand-700 shadow ring-1 ring-slate-200 active:bg-slate-50"
+            className="absolute right-2 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white text-brand-700 shadow ring-1 ring-slate-200"
             aria-label="Swap source and destination"
           >
             <ArrowUpDown className="size-5" />
@@ -58,7 +74,8 @@ export default function PassengerHome() {
         <button
           type="button"
           className="mt-3 flex h-11 items-center gap-2 rounded-xl px-2 text-sm font-bold text-brand-700 active:bg-brand-50"
-          // Phase 3/7: getCurrentPosition → nearest stop lookup on the backend
+          onClick={handleAutoLocation}
+          disabled={autoLocation}
         >
           <LocateFixed className="size-4" /> Use my current location
         </button>
@@ -87,14 +104,14 @@ export default function PassengerHome() {
 
 function Field({ icon: Icon, iconClass, label, value, onChange, placeholder }) {
   return (
-    <label className="flex h-14 items-center gap-3 rounded-2xl bg-slate-50 pl-4 pr-14 ring-1 ring-slate-100 focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-400">
+    <label className="flex h-14 items-center gap-3 rounded-2xl pl-4 pr-14 focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-400">
       <Icon className={iconClass} />
       <span className="sr-only">{label}</span>
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="h-full min-w-0 flex-1 bg-transparent font-semibold outline-none placeholder:font-medium placeholder:text-slate-400"
+        className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:font-medium placeholder:text-slate-400"
       />
     </label>
   )
@@ -113,7 +130,7 @@ function Section({ icon: Icon, title, children }) {
 
 function RouteRow({ from, to, onClick }) {
   return (
-    <button onClick={onClick} className="flex w-full items-center gap-3 rounded-2xl bg-white p-3.5 text-left ring-1 ring-slate-200 active:bg-slate-50">
+    <button onClick={onClick} className="flex w-full items-center gap-3 rounded-2xl p-3.5 text-left ring-1 ring-slate-200 active:bg-slate-50">
       <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700"><Bus className="size-5" /></span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-bold">{from}</span>
