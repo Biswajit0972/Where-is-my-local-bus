@@ -15,3 +15,9 @@ export const formatDuration = (ms) => {
 export const formatCoord = (n) => (typeof n === 'number' ? n.toFixed(6) : '—')
 
 export const formatAccuracy = (m) => (typeof m === 'number' ? `±${Math.round(m)} m` : '—')
+
+export const toMinutes = (time) => {
+  const [hours, minutes] = time.split(":").map(Number);
+
+  return hours * 60 + minutes;
+};
