@@ -44,7 +44,7 @@ export default function BusCard({bus}) {
 
             <div className="mt-3 flex gap-2">
                 <Link
-                    to={`/passenger/route/${bus.id}`}
+                    to={`/passenger/route/${bus.id}?from=${encodeURIComponent(bus.sourceIndex)}&to=${encodeURIComponent(bus.destinationIndex)}`}
                     className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-xl text-sm font-bold text-brand-700 ring-1 ring-slate-200 active:bg-slate-50"
                 >
                     <Clock className="size-4"/> Route
