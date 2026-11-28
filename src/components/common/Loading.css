@@ -1,0 +1,33 @@
+.loading-bus {
+  animation: loading-bus-fly 2.2s ease-in-out infinite;
+}
+
+.loading-orbit {
+  animation: loading-orbit 14s linear infinite;
+}
+
+.loading-dot {
+  animation: loading-dot 1s ease-in-out infinite;
+}
+
+@keyframes loading-bus-fly {
+  0%, 100% { transform: translateY(2px) rotate(-2deg); }
+  50% { transform: translateY(-5px) rotate(2deg); }
+}
+
+@keyframes loading-orbit {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes loading-dot {
+  0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-bus,
+  .loading-orbit,
+  .loading-dot {
+    animation: none;
+  }
+}
