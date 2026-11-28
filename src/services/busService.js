@@ -26,38 +26,81 @@ export const filterBuses = async (source, destination) => {
     const findDestination = stations.find((station) => station.name.toLowerCase() === normalizedDestination.toLowerCase());
 
     if (!findSource || !findDestination) {
-      throw new Error("Stations not found")
+        throw new Error("Stations not found")
     }
 
-  const bus = buses.map((bus) => {
-      const sourceIndex = bus.route.findIndex(route => route.stationId === findSource.id);
-      const destinationIndex = bus.route.findIndex(route => route.stationId === findDestination.id);
+    const bus = buses.map((bus) => {
+        const sourceIndex = bus.route.findIndex(route => route.stationId === findSource.id);
+        const destinationIndex = bus.route.findIndex(route => route.stationId === findDestination.id);
 
-      if (sourceIndex === -1 || destinationIndex === -1) {
-        return null;
-      }
+        if (sourceIndex === -1 || destinationIndex === -1) {
+            return null;
+        }
 
-      //! here i have to apply some filter method to know user wants to up or down. this is backend team work (message by Biswajit).
+        //! here i have to apply some filter method to know user wants to up or down. this is backend team work (message by Biswajit).
 
-    if (sourceIndex >= destinationIndex) {
-      return null;
-    }
+        if (sourceIndex >= destinationIndex) {
+            return null;
+        }
 
-    const sourceStop = bus.route[sourceIndex];
-    const destinationStop = bus.route[destinationIndex];
+        const sourceStop = bus.route[sourceIndex];
+        const destinationStop = bus.route[destinationIndex];
 
-    return {
-      ...bus,
-      boardingTime: sourceStop.departure,
-      arrivalTime: destinationStop.arrival,
-      route: bus.route.slice(sourceIndex, destinationIndex+1)
-    }
+        return {
+            ...bus,
+            boardingTime: sourceStop.departure,
+            arrivalTime: destinationStop.arrival,
+            route: bus.route.slice(sourceIndex, destinationIndex + 1),
+            sourceIndex,
+            destinationIndex
+        }
 
-    }).filter(Boolean).sort((a,b) => toMinutes(a.boardingTime) - toMinutes( b.boardingTime));
+    }).filter(Boolean).sort((a, b) => toMinutes(a.boardingTime) - toMinutes(b.boardingTime));
 
     if (bus.length <= 0) {
         throw new Error("bus not found")
     }
 
-   return bus;
+    return bus;
+}
+
+export const routesByBusId = async (busId) => {
+    await new Promise((resolve, reject) => {
+        setTimeout(() => {
+            resolve()
+        }, 1000)
+    });
+
+
+}
+
+export const routesByBusIdWithFromAndTo = async (busId, from, to) => {
+    await new Promise((resolve, reject) => {
+        setTimeout(() => {
+            resolve()
+        }, 1000)
+    });
+
+    let bus = buses.find((bus) => bus.id === busId);
+
+    if (!bus) {
+        throw new Error("bus not found")
+    }
+
+    bus = {...bus, route: bus.route.slice(Number(from), Number(to) + 1)};
+    return {
+        ...bus,
+        route: bus.route.map((route) => {
+            const station = stations.find(
+                (station) => station.id === route.stationId
+            );
+
+            return {
+                ...route,
+                name: station?.name,
+                lat: station?.lat,
+                lng: station?.lng
+            };
+        })
+    };
 }
