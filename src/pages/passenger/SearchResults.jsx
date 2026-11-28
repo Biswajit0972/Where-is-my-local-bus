@@ -44,7 +44,7 @@ const [buses, setBuses] = useState(() => import.meta.env.DEV && from && to ? PRE
             loading ? (<Loading/>) : (buses.length === 0 ? (
                 <EmptyState icon={SearchX} title="No buses to show" message="Enter a source and destination on the Home tab." />
             ) : (
-                buses.map((bus) => <BusCard key={bus.id} bus={bus} />)
+                buses.map((bus) => <BusCard key={bus.id} bus={{...bus, from, to}} />)
             ))
         }
       </div>
